@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title th:text="${restaurant.name} + ' | Menu'">Restaurant | Menu</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header>
+    <h1 th:text="${restaurant.name}">Restaurant</h1>
+    <p th:text="${restaurant.description}">Description</p>
+    <a href="/" class="btn btn-secondary">Back</a>
+  </header>
+  <main class="container">
+    <div class="grid">
+      <div th:each="m : ${menu}" class="card">
+        <h3 th:text="${m.name}">Item</h3>
+        <p th:text="${m.description}">Item desc</p>
+        <div class="price-row">
+          <span class="price" th:text="${#numbers.formatDecimal(m.price, 1, 'COMMA', 2, 'POINT')}">$0.00</span>
+          <div>
+            <input type="number" min="1" value="1" class="qty" />
+            <button class="btn" th:attr="data-id=${m.id}" onclick="addToCart(this)">Add</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="cart">
+      <h2>Cart</h2>
+      <div id="cartItems"></div>
+      <div class="cart-actions">
+        <input type="email" id="email" placeholder="Your email" />
+        <button class="btn" onclick="placeOrder()">Place Order</button>
+      </div>
+    </section>
+  </main>
+
+  <script th:inline="javascript">
+    const restaurantId = [[${restaurant.id}]];
+    let cart = [];
+
+    function addToCart(btn) {
+      const id = Number(btn.getAttribute('data-id'));
+      const qtyInput = btn.parentElement.querySelector('.qty');
+      const qty = Number(qtyInput.value || 1);
+      const existing = cart.find(i => i.menuItemId === id);
+      if (existing) existing.quantity += qty; else cart.push({ menuItemId: id, quantity: qty });
+      renderCart();
+    }
+
+    function renderCart() {
+      const el = document.getElementById('cartItems');
+      if (cart.length === 0) { el.innerHTML = '<p>No items yet.</p>'; return; }
+      el.innerHTML = cart.map(i => `<div>Item #${i.menuItemId} x ${i.quantity}</div>`).join('');
+    }
+
+    async function placeOrder() {
+      const email = document.getElementById('email').value;
+      if (!email) { alert('Enter email'); return; }
+      if (cart.length === 0) { alert('Cart empty'); return; }
+      const payload = { userEmail: email, restaurantId: restaurantId, items: cart };
+      const res = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      if (res.ok) {
+        cart = [];
+        renderCart();
+        alert('Order placed!');
+      } else {
+        const t = await res.text();
+        alert('Failed: ' + t);
+      }
+    }
+  </script>
+</body>
+</html>
+
+
+
+
+

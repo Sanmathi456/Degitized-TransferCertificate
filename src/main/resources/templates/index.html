@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Delivery | Restaurants</title>
+    <link rel="stylesheet" href="/css/styles.css">
+  </head>
+  <body>
+    <header>
+      <h1>Food Delivery</h1>
+      <p>Browse restaurants and order delicious food</p>
+    </header>
+    <main class="container">
+      <div class="grid">
+        <div th:each="r : ${restaurants}" class="card">
+          <h3 th:text="${r.name}">Restaurant</h3>
+          <p th:text="${r.description}">Description</p>
+          <a th:href="@{'/restaurant/' + ${r.id}}" class="btn">View Menu</a>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>
+
+
+
+
+
