@@ -198,7 +198,3 @@ College Project - TC Generator System
 - Built with Express.js and MongoDB
 - UI designed with Bootstrap
 - Google OAuth integration for authentication
-
----
-
-**Made with ❤️ for digitizing educational administrative processes**
